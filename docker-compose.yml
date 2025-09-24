@@ -1,0 +1,37 @@
+# version: "3.9"
+services:
+  mongo:
+    image: mongo:7
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    volumes:
+      - mongo_data:/data/db
+  
+  api:
+    build: ./api
+    env_file:
+      - ./api/.env
+    environment:
+      - MONGO_URI=mongodb://admin:password@mongo:27017/fleetlink?authSource=admin
+      - PORT=8080
+      - NODE_ENV=development
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongo
+    
+  web:
+    build: ./web
+    environment:
+      - VITE_API_BASE=http://localhost:8080
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:
